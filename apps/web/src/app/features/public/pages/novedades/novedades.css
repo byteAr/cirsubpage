@@ -32,37 +32,8 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 34px;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chips button {
-  padding: 9px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-nube);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-pizarra);
-  cursor: pointer;
-  transition: background 0.22s var(--ease-cirsub), color 0.22s var(--ease-cirsub);
-}
-
-.chips button:hover {
-  background: var(--color-cielo);
-  color: var(--color-azul-hondo);
-}
-
-.chip-activo {
-  background: var(--degrade-marca) !important;
-  color: #ffffff !important;
 }
 
 .buscador {

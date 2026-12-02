@@ -6,17 +6,6 @@
 
 <div class="contenedor">
   <div class="filtros">
-    <div class="chips" role="group" aria-label="Filtrar por categoría">
-      <button type="button" [class.chip-activo]="categoria() === ''" (click)="filtrarPor('')">
-        Todas
-      </button>
-      @for (c of categorias(); track c.slug) {
-        <button type="button" [class.chip-activo]="categoria() === c.slug" (click)="filtrarPor(c.slug)">
-          {{ c.nombre }}
-        </button>
-      }
-    </div>
-
     <label class="buscador">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" aria-hidden="true">
@@ -38,7 +27,7 @@
     <div class="vacio">
       <h2>Todavía no hay novedades acá</h2>
       <p>Probá quitando los filtros o volvé en unos días.</p>
-      <button type="button" class="boton-primario" (click)="filtrarPor('')">Ver todas</button>
+      <button type="button" class="boton-primario" (click)="verTodas()">Ver todas</button>
     </div>
   } @else {
     @if (destacada(); as n) {

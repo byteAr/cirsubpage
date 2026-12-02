@@ -21,7 +21,6 @@ export class Novedades implements OnInit {
   private readonly router = inject(Router);
 
   readonly items = signal<readonly NovedadResumen[]>([]);
-  readonly categorias = signal<readonly { slug: string; nombre: string }[]>([]);
   readonly cargando = signal(true);
   readonly pagina = signal(1);
   readonly totalPaginas = signal(1);
@@ -32,8 +31,6 @@ export class Novedades implements OnInit {
   readonly destacada = signal<NovedadResumen | null>(null);
 
   ngOnInit(): void {
-    this.contenido.categorias().subscribe((c) => this.categorias.set(c));
-
     this.ruta.queryParamMap.subscribe((params) => {
       this.pagina.set(Number(params.get('pagina')) || 1);
       this.categoria.set(params.get('categoria') ?? '');
@@ -42,11 +39,13 @@ export class Novedades implements OnInit {
     });
   }
 
-  filtrarPor(categoria: string): void {
-    void this.router.navigate([], {
-      queryParams: { categoria: categoria || null, pagina: null },
-      queryParamsHandling: 'merge',
-    });
+  /*
+    Los chips de categoría se sacaron a pedido de la Mutual. El parámetro
+    `categoria` se sigue respetando para que no se rompan los enlaces que ya
+    circulan.
+  */
+  verTodas(): void {
+    void this.router.navigate([], { queryParams: { categoria: null, busqueda: null, pagina: null } });
   }
 
   buscar(texto: string): void {
