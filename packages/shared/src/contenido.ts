@@ -370,6 +370,18 @@ export interface ValoresSepelio {
   readonly filas: readonly ValorPlanilla[];
 }
 
+// ───────────────────────── Vademécum
+
+/** Un medicamento con descuento para asociados, del vademécum del sistema de gestión. */
+export interface Medicamento {
+  readonly troquel: string;
+  readonly nombre: string;
+  readonly monodroga: string;
+  readonly presentacion: string;
+  /** Descuento para el asociado, en puntos: 30 o 40. */
+  readonly porcentaje: number;
+}
+
 // ───────────────────────── Filiales con hotel
 
 /**

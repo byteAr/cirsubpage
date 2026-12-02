@@ -16,6 +16,7 @@ import type {
   NovedadResumen,
   Paginado,
   SlideCarrusel,
+  Medicamento,
   ValoresSepelio,
 } from '@cirsub/shared';
 import { PrismaService } from '../prisma/prisma.service';
@@ -172,6 +173,12 @@ export class PublicoController {
   @Get('valores-sepelio')
   valoresSepelio(): Promise<ValoresSepelio> {
     return this.gestion.valoresSepelio();
+  }
+
+  /** Medicamentos con descuento, los mismos que muestra la app de la credencial. */
+  @Get('vademecum')
+  vademecum(): Promise<Medicamento[]> {
+    return this.gestion.vademecum();
   }
 
   private async serviciosHotel(): Promise<ServicioHotel[]> {

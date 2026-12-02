@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { ValorPlanilla, ValoresSepelio } from '@cirsub/shared';
+import type { Medicamento, ValorPlanilla, ValoresSepelio } from '@cirsub/shared';
 
 /** Una fila de la planilla tal cual la manda el PHP: `valor` llega como texto. */
 interface FilaPlanilla {
@@ -32,6 +32,19 @@ const ESPERA_TRAS_FALLA_MS = 5 * 60 * 1000;
 
 const TIEMPO_MAXIMO_MS = 8000;
 
+/** El vademécum pesa ~800 kB y el PHP tarda más en armarlo que la planilla. */
+const TIEMPO_MAXIMO_VADEMECUM_MS = 20000;
+
+/** Una fila de api-vademecum.php tal cual llega. */
+interface FilaVademecum {
+  readonly V_troquel?: unknown;
+  readonly V_nombre?: unknown;
+  readonly V_presentacion?: unknown;
+  readonly V_monodroga?: unknown;
+  /** Texto: "40 %", "30 %" con espacio duro, "40%"… */
+  readonly porciento?: unknown;
+}
+
 /**
  * Lectura del sistema de gestión del Círculo, que es de donde salen los
  * importes que publica Afiliaciones.
@@ -47,7 +60,89 @@ export class GestionService {
   /** Si llegan varias visitas juntas con la memoria vencida, se pide una sola vez. */
   private enCurso?: Promise<ValoresSepelio>;
 
+  private vademecumGuardado?: { medicamentos: Medicamento[]; vence: number };
+  private ultimaFallaVademecum = 0;
+  private vademecumEnCurso?: Promise<Medicamento[]>;
+
   constructor(private readonly config: ConfigService) {}
+
+  /**
+   * El vademécum que usa la app de la credencial, del mismo PHP y limpiado
+   * igual que lo hace su backend, para que el sitio y la app muestren lo mismo.
+   *
+   * Si gestión falla se sigue sirviendo la última lista buena aunque esté
+   * vencida: para un vademécum es mejor que nada. Sin ninguna, 503, y la
+   * página muestra su aviso de error.
+   */
+  async vademecum(): Promise<Medicamento[]> {
+    const ahora = Date.now();
+    if (this.vademecumGuardado && this.vademecumGuardado.vence > ahora) {
+      return this.vademecumGuardado.medicamentos;
+    }
+    if (ahora - this.ultimaFallaVademecum < ESPERA_TRAS_FALLA_MS) return this.vademecumOFalla();
+
+    this.vademecumEnCurso ??= this.pedirVademecum()
+      .then((medicamentos) => {
+        this.vademecumGuardado = { medicamentos, vence: Date.now() + VIGENCIA_MS };
+        return medicamentos;
+      })
+      .finally(() => (this.vademecumEnCurso = undefined));
+
+    try {
+      return await this.vademecumEnCurso;
+    } catch (error) {
+      this.ultimaFallaVademecum = Date.now();
+      this.logger.warn(`No se pudo leer el vademécum: ${(error as Error).message}`);
+      return this.vademecumOFalla();
+    }
+  }
+
+  private vademecumOFalla(): Medicamento[] {
+    if (this.vademecumGuardado) return this.vademecumGuardado.medicamentos;
+    throw new ServiceUnavailableException(
+      'No pudimos obtener el vademécum en este momento. Probá de nuevo en unos minutos.',
+    );
+  }
+
+  private async pedirVademecum(): Promise<Medicamento[]> {
+    const url = `${this.config.get<string>('gestion.urlFunciones')}/api-vademecum.php`;
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-KEY': claveDelDia() },
+      // Como en la planilla: los pide pero no filtra con ellos.
+      body: JSON.stringify({ userId: 0, dni: '0' }),
+      signal: AbortSignal.timeout(TIEMPO_MAXIMO_VADEMECUM_MS),
+    });
+    if (!respuesta.ok) throw new Error(`gestión contestó ${respuesta.status}`);
+
+    const datos: unknown = await respuesta.json();
+    // Hoy manda la lista sola; el desarrollador del PHP anunció que pasaría a
+    // { Muestra, Vademecum }. Se aceptan las dos para no romperse el día del cambio.
+    const filas =
+      datos && typeof datos === 'object' && 'Vademecum' in datos
+        ? (datos as { Vademecum: unknown }).Vademecum
+        : datos;
+    if (!Array.isArray(filas)) {
+      throw new Error(`respuesta inesperada: ${JSON.stringify(datos).slice(0, 200)}`);
+    }
+
+    const medicamentos: Medicamento[] = [];
+    for (const fila of filas as FilaVademecum[]) {
+      const nombre = limpiar(fila?.V_nombre);
+      const porcentaje = Number.parseInt(String(fila?.porciento ?? '').replace(/\D+/g, ''), 10);
+      // Sin nombre o sin descuento la fila no le dice nada al asociado.
+      if (!nombre || !Number.isFinite(porcentaje)) continue;
+      medicamentos.push({
+        troquel: limpiar(fila.V_troquel),
+        nombre,
+        monodroga: limpiar(fila.V_monodroga),
+        presentacion: limpiar(fila.V_presentacion),
+        porcentaje,
+      });
+    }
+    if (medicamentos.length === 0) throw new Error('el vademécum vino vacío');
+    return medicamentos;
+  }
 
   async valoresSepelio(): Promise<ValoresSepelio> {
     const ahora = Date.now();
@@ -124,4 +219,11 @@ function claveDelDia(fecha = new Date()): string {
   }).formatToParts(fecha);
   const parte = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? '';
   return `api-key-tk-${parte('day')}${parte('month')}${parte('year')}`;
+}
+
+/** Espacios duros y repetidos a uno simple, sin bordes: el PHP manda "30\u00a0%". */
+function limpiar(valor: unknown): string {
+  return String(valor ?? '')
+    .replace(/[\s\u00a0]+/g, ' ')
+    .trim();
 }
