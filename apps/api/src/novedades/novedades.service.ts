@@ -433,6 +433,7 @@ export class NovedadesService {
       carruselDesde: dto.carruselDesde ? new Date(dto.carruselDesde) : null,
       carruselHasta: dto.carruselHasta ? new Date(dto.carruselHasta) : null,
       programadaEn: dto.programadaEn ? new Date(dto.programadaEn) : null,
+      visibleHasta: dto.visibleHasta ? new Date(dto.visibleHasta) : null,
       destacada: dto.destacada ?? undefined,
     };
   }
@@ -487,7 +488,29 @@ export class NovedadesService {
     tituloSlide: string | null;
     bajadaSlide: string | null;
     imagenSlideId: string | null;
+    programadaEn: Date | null;
+    carruselDesde: Date | null;
+    carruselHasta: Date | null;
+    visibleHasta: Date | null;
   }): void {
+    // Una fecha de cierre ya pasada publicaría algo que la tarea programada
+    // archiva o saca del carrusel a los pocos minutos.
+    const ahora = Date.now();
+    const sale = novedad.programadaEn?.getTime() ?? ahora;
+    if (novedad.visibleHasta && novedad.visibleHasta.getTime() <= Math.max(ahora, sale)) {
+      throw new BadRequestException(
+        'La fecha en que se archiva tiene que ser posterior a la de publicación.',
+      );
+    }
+    if (novedad.enCarrusel && novedad.carruselHasta) {
+      const desde = novedad.carruselDesde?.getTime() ?? sale;
+      if (novedad.carruselHasta.getTime() <= Math.max(ahora, desde)) {
+        throw new BadRequestException(
+          'La fecha en que sale del carrusel tiene que ser posterior a la de entrada.',
+        );
+      }
+    }
+
     const faltan: string[] = [];
     if (!novedad.titulo?.trim()) faltan.push('el título');
     if (!novedad.cuerpoHtml?.trim()) faltan.push('el cuerpo de la nota');

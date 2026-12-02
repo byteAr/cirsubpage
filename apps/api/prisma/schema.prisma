@@ -349,6 +349,8 @@ model Novedad {
   revisadaEn   DateTime? @map("revisada_en")
   publicadaEn  DateTime? @map("publicada_en")
   programadaEn DateTime? @map("programada_en")
+  /// Desde acá deja de verse en el sitio y la tarea programada la archiva.
+  visibleHasta DateTime? @map("visible_hasta")
   destacada    Boolean   @default(false)
   vistas       Int       @default(0)
 

@@ -496,3 +496,40 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* Fechas de cierre: carrusel y archivo automático. */
+.vigencia {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-borde);
+}
+
+.vigencia h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.atajos > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .fechas {
+    grid-template-columns: 1fr;
+  }
+}

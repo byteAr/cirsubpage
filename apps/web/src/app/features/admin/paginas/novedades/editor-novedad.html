@@ -252,6 +252,40 @@
           </p>
         </div>
       </div>
+
+      @if (enCarrusel()) {
+        <div class="vigencia">
+          <h3>Cuánto tiempo está en el carrusel</h3>
+          <div class="fechas">
+            <label class="campo">
+              <span>Entra el</span>
+              <input type="datetime-local" [ngModel]="carruselDesde()" [disabled]="bloqueada()"
+                     (ngModelChange)="carruselDesde.set($event); marcarCambio()" />
+              <span class="campo-ayuda">Vacío: apenas se publica.</span>
+            </label>
+            <label class="campo">
+              <span>Sale el</span>
+              <input type="datetime-local" [ngModel]="carruselHasta()" [disabled]="bloqueada()"
+                     (ngModelChange)="carruselHasta.set($event); marcarCambio()" />
+              <span class="campo-ayuda">Vacío: queda hasta que lo saquen a mano.</span>
+            </label>
+          </div>
+          <div class="atajos" role="group" aria-label="Sale del carrusel en">
+            <span>Sale en:</span>
+            @for (p of plazos; track p.dias) {
+              <button type="button" class="btn btn-secundario btn-chico" [disabled]="bloqueada()"
+                      (click)="fijarPlazo('carrusel', p.dias)">{{ p.nombre }}</button>
+            }
+            @if (carruselHasta()) {
+              <button type="button" class="btn btn-secundario btn-chico" [disabled]="bloqueada()"
+                      (click)="carruselHasta.set(''); marcarCambio()">Sin límite</button>
+            }
+          </div>
+          <p class="campo-ayuda">
+            Al vencer sale sola del carrusel; la nota sigue en Novedades.
+          </p>
+        </div>
+      }
     </section>
 
     <!-- ─────────────────── La nota completa ─────────────────── -->
@@ -326,6 +360,26 @@
                (ngModelChange)="programadaEn.set($event); marcarCambio()" />
         <span class="campo-ayuda">Dejalo vacío para que salga apenas se apruebe.</span>
       </label>
+
+      <label class="campo">
+        <span>Se archiva sola el</span>
+        <input type="datetime-local" [ngModel]="visibleHasta()" [disabled]="bloqueada()"
+               (ngModelChange)="visibleHasta.set($event); marcarCambio()" />
+        <span class="campo-ayuda">
+          Desde ese momento deja de verse en el sitio y pasa a Archivadas. Vacío: queda
+          publicada hasta que alguien la archive.
+        </span>
+      </label>
+      <div class="atajos" role="group" aria-label="Se archiva en">
+        @for (p of plazos; track p.dias) {
+          <button type="button" class="btn btn-secundario btn-chico" [disabled]="bloqueada()"
+                  (click)="fijarPlazo('visible', p.dias)">{{ p.nombre }}</button>
+        }
+        @if (visibleHasta()) {
+          <button type="button" class="btn btn-secundario btn-chico" [disabled]="bloqueada()"
+                  (click)="visibleHasta.set(''); marcarCambio()">Sin límite</button>
+        }
+      </div>
 
       <label class="interruptor destacar">
         <input type="checkbox" [ngModel]="destacada()" [disabled]="bloqueada()"

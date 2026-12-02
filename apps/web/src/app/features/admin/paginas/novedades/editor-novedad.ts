@@ -39,6 +39,21 @@ type DestinoImagen = 'slide' | 'portada' | 'cuerpo';
  * diapositiva en la portada, con sus límites de caracteres y su vista previa en
  * vivo, y la nota completa con el editor de texto enriquecido.
  */
+const PLAZOS = [
+  { dias: 7, nombre: '1 semana' },
+  { dias: 15, nombre: '15 días' },
+  { dias: 30, nombre: '1 mes' },
+  { dias: 90, nombre: '3 meses' },
+] as const;
+
+/** ISO (UTC) → «2026-12-02T14:30» en la hora de quien mira, que es lo que espera `datetime-local`. */
+function aLocal(iso: string | null): string {
+  if (!iso) return '';
+  const f = new Date(iso);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}T${dos(f.getHours())}:${dos(f.getMinutes())}`;
+}
+
 @Component({
   selector: 'app-editor-novedad',
   standalone: true,
@@ -75,6 +90,12 @@ export class EditorNovedad implements OnInit {
 
   // Publicación
   readonly programadaEn = signal('');
+  /** Fechas como las usa `datetime-local`: hora local, sin zona. Vacío = sin límite. */
+  readonly carruselDesde = signal('');
+  readonly carruselHasta = signal('');
+  readonly visibleHasta = signal('');
+  /** Atajos para no tener que calcular la fecha a mano. */
+  readonly plazos = PLAZOS;
   readonly destacada = signal(false);
 
   readonly guardando = signal(false);
@@ -240,9 +261,24 @@ export class EditorNovedad implements OnInit {
     }
   }
 
+  /**
+   * Pone el cierre a tantos días del arranque: la fecha de entrada al
+   * carrusel, la de publicación o ahora, en ese orden.
+   */
+  fijarPlazo(destino: 'carrusel' | 'visible', dias: number): void {
+    const arranque =
+      (destino === 'carrusel' ? this.carruselDesde() : '') || this.programadaEn() || '';
+    const base = arranque ? new Date(arranque) : new Date();
+    base.setDate(base.getDate() + dias);
+    (destino === 'carrusel' ? this.carruselHasta : this.visibleHasta).set(aLocal(base.toISOString()));
+    this.marcarCambio();
+  }
+
   async aprobar(): Promise<void> {
     const id = this.id();
     if (!id) return;
+    // Quien revisa suele ajustar fechas antes de aprobar: sin esto se perdían.
+    if (this.sinGuardar() && !(await this.guardar())) return;
     try {
       const n = await firstValueFrom(this.panel.aprobar(id));
       this.aplicar(n);
@@ -337,7 +373,10 @@ export class EditorNovedad implements OnInit {
       bajadaSlide: this.bajadaSlide().trim() || undefined,
       imagenSlideId: this.imagenSlide()?.id,
       enCarrusel: this.enCarrusel(),
+      carruselDesde: aIso(this.carruselDesde()),
+      carruselHasta: aIso(this.carruselHasta()),
       programadaEn: aIso(this.programadaEn()),
+      visibleHasta: aIso(this.visibleHasta()),
       destacada: this.destacada(),
     };
   }
@@ -354,7 +393,11 @@ export class EditorNovedad implements OnInit {
     this.imagenSlide.set(n.imagenSlide);
     this.enCarrusel.set(n.enCarrusel);
     this.destacada.set(n.destacada);
-    this.programadaEn.set(n.programadaEn ? n.programadaEn.slice(0, 16) : '');
+    // Antes se cortaba el texto ISO, que está en UTC: mostraba tres horas de más.
+    this.programadaEn.set(aLocal(n.programadaEn));
+    this.carruselDesde.set(aLocal(n.carruselDesde));
+    this.carruselHasta.set(aLocal(n.carruselHasta));
+    this.visibleHasta.set(aLocal(n.visibleHasta));
     this.editorTexto()?.cargar(n.cuerpoHtml);
   }
 

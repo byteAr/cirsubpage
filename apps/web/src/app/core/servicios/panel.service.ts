@@ -70,6 +70,7 @@ export interface NovedadPanel {
   carruselDesde: string | null;
   carruselHasta: string | null;
   programadaEn: string | null;
+  visibleHasta: string | null;
   destacada: boolean;
   publicadaEn: string | null;
   updatedAt: string;
@@ -97,6 +98,7 @@ export interface GuardarNovedad {
   carruselDesde?: string;
   carruselHasta?: string;
   programadaEn?: string;
+  visibleHasta?: string;
   destacada?: boolean;
 }
 

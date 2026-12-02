@@ -27,6 +27,14 @@ import { Publico } from '../auth/jwt.guard';
 import { minutosLectura } from '../novedades/sanear';
 
 /**
+ * Lo que tiene fecha de cierre deja de verse en ese momento, sin esperar a que
+ * la tarea programada la archive.
+ */
+function vigente(ahora: Date) {
+  return { OR: [{ visibleHasta: null }, { visibleHasta: { gt: ahora } }] };
+}
+
+/**
  * Todo lo que el sitio público lee. Sin sesión y de solo lectura.
  */
 @Publico()
@@ -49,6 +57,7 @@ export class PublicoController {
         estado: ESTADO_NOVEDAD.PUBLICADA,
         publicadaEn: { lte: ahora },
         AND: [
+          vigente(ahora),
           { OR: [{ carruselDesde: null }, { carruselDesde: { lte: ahora } }] },
           { OR: [{ carruselHasta: null }, { carruselHasta: { gte: ahora } }] },
         ],
@@ -80,6 +89,7 @@ export class PublicoController {
     const where = {
       estado: ESTADO_NOVEDAD.PUBLICADA,
       publicadaEn: { lte: new Date() },
+      AND: [vigente(new Date())],
       categoria: categoria ? { slug: categoria } : undefined,
       OR: busqueda
         ? [
@@ -117,7 +127,12 @@ export class PublicoController {
   @Get('novedades/:slug')
   async novedad(@Param('slug') slug: string): Promise<NovedadDetalle> {
     const novedad = await this.prisma.novedad.findFirst({
-      where: { slug, estado: ESTADO_NOVEDAD.PUBLICADA, publicadaEn: { lte: new Date() } },
+      where: {
+        slug,
+        estado: ESTADO_NOVEDAD.PUBLICADA,
+        publicadaEn: { lte: new Date() },
+        ...vigente(new Date()),
+      },
       include: {
         portada: { include: { variantes: true } },
         imagenSlide: { include: { variantes: true } },
@@ -139,6 +154,7 @@ export class PublicoController {
         publicadaEn: { lte: new Date() },
         id: { not: novedad.id },
         categoriaId: novedad.categoriaId ?? undefined,
+        ...vigente(new Date()),
       },
       include: {
         portada: { include: { variantes: true } },

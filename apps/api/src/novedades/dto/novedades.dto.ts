@@ -83,6 +83,10 @@ export class GuardarNovedadDto {
   programadaEn?: string;
 
   @IsOptional()
+  @IsDateString()
+  visibleHasta?: string;
+
+  @IsOptional()
   @IsBoolean()
   destacada?: boolean;
 }
