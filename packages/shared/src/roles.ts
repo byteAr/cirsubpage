@@ -36,6 +36,19 @@ export interface DefinicionRol {
 const todos = (...permisos: Permiso[]) =>
   permisos.map((permiso) => ({ permiso, alcance: 'todos' as const }));
 
+/**
+ * Lo que queda solo para el superadministrador y los coordinadores: quién
+ * entra al panel, los pedidos de baja de datos personales y la auditoría. Se
+ * decidió que lo vean muy pocas personas, así que no alcanza con ser
+ * administrador.
+ */
+export const PERMISOS_DE_COORDINACION: readonly Permiso[] = [
+  PERMISOS.USUARIOS_INVITAR,
+  PERMISOS.USUARIOS_ADMINISTRAR,
+  PERMISOS.BAJAS_GESTIONAR,
+  PERMISOS.AUDITORIA_VER,
+];
+
 export const DEFINICIONES_ROLES: readonly DefinicionRol[] = [
   {
     slug: ROLES.SUPERADMIN,
@@ -60,10 +73,11 @@ export const DEFINICIONES_ROLES: readonly DefinicionRol[] = [
     slug: ROLES.ADMIN,
     nombre: 'Administrador',
     descripcion:
-      'Crea usuarios, define qué puede hacer cada uno y aprueba lo que cargan. Sus propios cambios se publican directo.',
+      'Maneja el contenido del panel y aprueba lo que cargan los usuarios. Sus propios cambios se publican directo. No ve usuarios, pedidos de baja ni auditoría.',
     nivel: 10,
-    permisos: todos(...TODOS_LOS_PERMISOS),
-    puedeAsignar: [ROLES.USUARIO],
+    permisos: todos(...TODOS_LOS_PERMISOS.filter((p) => !PERMISOS_DE_COORDINACION.includes(p))),
+    // Sin acceso a Usuarios no tiene desde dónde invitar a nadie.
+    puedeAsignar: [],
     requiereFilial: false,
   },
   {

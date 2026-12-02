@@ -9,7 +9,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { ALCANCE_BAJA, PERMISOS, ROLES_APROBADORES } from '@cirsub/shared';
+import { ALCANCE_BAJA, PERMISOS } from '@cirsub/shared';
 import { Publico } from '../auth/jwt.guard';
 import { RequierePermiso, UsuarioActual, type UsuarioPeticion } from '../comun/permisos.guard';
 import { PrismaService } from '../prisma/prisma.service';
@@ -85,11 +85,13 @@ export class BajasController {
       },
     });
 
+    // Solo a quienes pueden abrir la bandeja de bajas: a un administrador le
+    // llegaría un aviso que lleva a una página que no puede ver.
     const administradores = await this.prisma.usuario.findMany({
       where: {
         estado: 'ACTIVO',
         eliminadoEn: null,
-        rol: { slug: { in: [...ROLES_APROBADORES] } },
+        rol: { permisos: { some: { permiso: { slug: PERMISOS.BAJAS_GESTIONAR } } } },
       },
       select: { id: true },
     });

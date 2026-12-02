@@ -33,7 +33,6 @@ export function responsabilidadDe(
     return {
       titulo: 'Administrador del panel de la Mutual',
       tareas: [
-        'Dar de alta a los responsables de cada filial y de cada sección, y reemplazarlos cuando haga falta.',
         'Revisar y aprobar lo que cargan antes de que se publique en la página.',
         'Mantener las direcciones de las filiales y el resto del contenido institucional.',
       ],
