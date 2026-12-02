@@ -13,6 +13,11 @@ import type { ImagenVariantes } from '@cirsub/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { Almacenamiento } from './almacenamiento';
+
+/** Restricción a la biblioteca de una filial; `filialId` null no deja ver nada. */
+export interface LimiteFilial {
+  readonly filialId: string | null;
+}
 import type { UsuarioPeticion } from '../comun/permisos.guard';
 import type { Configuracion } from '../config/configuracion';
 
@@ -165,14 +170,20 @@ export class MediosService {
     porPagina?: number;
     busqueda?: string;
     soloImagenes?: boolean;
-    filialId?: string | null;
+    /** Sin límite, toda la biblioteca. */
+    limite?: LimiteFilial | null;
   }) {
     const pagina = Math.max(1, filtro.pagina ?? 1);
     const porPagina = Math.min(60, Math.max(1, filtro.porPagina ?? 24));
 
     const where = {
       mime: filtro.soloImagenes ? { startsWith: 'image/' } : undefined,
-      filialId: filtro.filialId ?? undefined,
+      // `id in []` no coincide con nada: sin filial no hay biblioteca propia.
+      ...(filtro.limite
+        ? filtro.limite.filialId
+          ? { filialId: filtro.limite.filialId }
+          : { id: { in: [] as string[] } }
+        : {}),
       nombreOriginal: filtro.busqueda
         ? { contains: filtro.busqueda, mode: 'insensitive' as const }
         : undefined,
@@ -198,16 +209,22 @@ export class MediosService {
     };
   }
 
-  async ver(id: string) {
+  async ver(id: string, limite: LimiteFilial | null = null) {
     const medio = await this.prisma.medio.findUnique({
       where: { id },
       include: { variantes: true },
     });
-    if (!medio) throw new NotFoundException('No encontramos ese archivo');
+    if (!medio || !this.alcanza(medio, limite)) {
+      throw new NotFoundException('No encontramos ese archivo');
+    }
     return this.aSalida(medio);
   }
 
-  async actualizarAlt(id: string, alt: string) {
+  async actualizarAlt(id: string, alt: string, limite: LimiteFilial | null = null) {
+    const actual = await this.prisma.medio.findUnique({ where: { id }, select: { filialId: true } });
+    if (!actual || !this.alcanza(actual, limite)) {
+      throw new NotFoundException('No encontramos ese archivo');
+    }
     const medio = await this.prisma.medio.update({
       where: { id },
       data: { alt: alt.slice(0, 300) },
@@ -245,6 +262,14 @@ export class MediosService {
       entidadId: id,
       resumen: `Eliminó ${medio.nombreOriginal}`,
     });
+  }
+
+  /*
+    Un archivo de otra filial responde igual que uno que no existe: así no se
+    puede averiguar qué identificadores son válidos.
+  */
+  private alcanza(medio: { filialId: string | null }, limite: LimiteFilial | null): boolean {
+    return !limite || (limite.filialId !== null && medio.filialId === limite.filialId);
   }
 
   /** Arma las variantes públicas de una imagen para el sitio. */
