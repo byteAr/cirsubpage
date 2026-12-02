@@ -90,7 +90,7 @@ export class Usuarios implements OnInit {
 
   nombreFunciones(usuario: UsuarioPanel): string {
     if (usuario.rol.slug === ROLES.COORDINADOR) return 'Todo el panel, salvo el superadministrador';
-    if (usuario.rol.slug === ROLES.ADMIN) return 'Todo el panel, salvo usuarios, bajas y auditoría';
+    if (usuario.rol.slug === ROLES.ADMIN) return 'Todo el panel, salvo tablero, usuarios, bajas y auditoría';
     if (usuario.rol.slug !== ROLES.USUARIO) return 'Todo el panel';
     const nombres = FUNCIONES_USUARIO.filter((f) => usuario.funciones.includes(f.id)).map(
       (f) => f.nombre,

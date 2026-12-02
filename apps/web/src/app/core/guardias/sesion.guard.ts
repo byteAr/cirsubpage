@@ -26,8 +26,9 @@ export const sesionGuard: CanActivateFn = async (_ruta, estado) => {
 };
 
 /**
- * La portada del panel es el tablero, pero no todos lo tienen: quien mantiene
- * una filial o el simulador entra directo a su sección.
+ * La portada del panel es el tablero, pero solo lo tienen el superadministrador
+ * y los coordinadores. Un administrador entra a Novedades, que es lo que más
+ * revisa; quien mantiene una filial o el simulador, directo a su sección.
  */
 export const inicioGuard: CanActivateFn = () => {
   if (isPlatformServer(inject(PLATFORM_ID))) return true;
@@ -38,6 +39,7 @@ export const inicioGuard: CanActivateFn = () => {
 
   const destino =
     ([
+      [PERMISOS.NOVEDADES_REVISAR, '/admin/novedades'],
       [PERMISOS.FILIALES_EDITAR, '/admin/filiales'],
       [PERMISOS.SIMULADOR_EDITAR, '/admin/simulador'],
       [PERMISOS.NOVEDADES_CREAR, '/admin/novedades'],

@@ -176,11 +176,8 @@ export function permisosDeFunciones(
       mapa.set(permiso, alcance);
     }
   }
-  // Quien redacta novedades ve el tablero: ahí están sus borradores y lo que
-  // espera revisión. No forma parte de la función porque no la define.
-  if (funciones.includes(FUNCION_USUARIO.NOVEDADES)) {
-    mapa.set(PERMISOS.TABLERO_VER, tieneFilial ? 'propio' : 'todos');
-  }
+  // El tablero ya no viene con ninguna función: es solo de coordinación. Quien
+  // redacta novedades ve sus borradores y lo que espera revisión en Novedades.
   return [...mapa.entries()].map(([permiso, alcance]) => ({ permiso, alcance }));
 }
 

@@ -37,12 +37,13 @@ const todos = (...permisos: Permiso[]) =>
   permisos.map((permiso) => ({ permiso, alcance: 'todos' as const }));
 
 /**
- * Lo que queda solo para el superadministrador y los coordinadores: quién
- * entra al panel, los pedidos de baja de datos personales y la auditoría. Se
- * decidió que lo vean muy pocas personas, así que no alcanza con ser
- * administrador.
+ * Lo que queda solo para el superadministrador y los coordinadores: el
+ * tablero, quién entra al panel, los pedidos de baja de datos personales y la
+ * auditoría. Se decidió que lo vean muy pocas personas, así que no alcanza con
+ * ser administrador.
  */
 export const PERMISOS_DE_COORDINACION: readonly Permiso[] = [
+  PERMISOS.TABLERO_VER,
   PERMISOS.USUARIOS_INVITAR,
   PERMISOS.USUARIOS_ADMINISTRAR,
   PERMISOS.BAJAS_GESTIONAR,
@@ -73,7 +74,7 @@ export const DEFINICIONES_ROLES: readonly DefinicionRol[] = [
     slug: ROLES.ADMIN,
     nombre: 'Administrador',
     descripcion:
-      'Maneja el contenido del panel y aprueba lo que cargan los usuarios. Sus propios cambios se publican directo. No ve usuarios, pedidos de baja ni auditoría.',
+      'Maneja el contenido del panel y aprueba lo que cargan los usuarios. Sus propios cambios se publican directo. No ve el tablero, usuarios, pedidos de baja ni auditoría.',
     nivel: 10,
     permisos: todos(...TODOS_LOS_PERMISOS.filter((p) => !PERMISOS_DE_COORDINACION.includes(p))),
     // Sin acceso a Usuarios no tiene desde dónde invitar a nadie.
