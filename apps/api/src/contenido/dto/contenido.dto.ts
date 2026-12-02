@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
-import { LIMITES_PAGINA } from '@cirsub/shared';
+import { LIMITES_CONTACTO, LIMITES_PAGINA } from '@cirsub/shared';
+import { ContactoFilialDto } from '../../cambios/dto/cambios.dto';
 import {
   ArrayMaxSize,
   IsArray,
@@ -46,12 +47,22 @@ export class GuardarAutoridadDto {
 }
 
 export class GuardarContactoDto {
-  @IsString() @Length(2, 160) nombre!: string;
-  @IsEmail() @MaxLength(160) email!: string;
-  @IsOptional() @IsString() @MaxLength(60) telefono?: string;
-  @IsOptional() @IsString() @MaxLength(20) interno?: string;
+  @IsString() @Length(2, LIMITES_CONTACTO.NOMBRE, { message: 'Escribí el nombre del sector' })
+  nombre!: string;
   @IsString() @Length(1, 80) icono!: string;
   @IsOptional() @IsInt() orden?: number;
+
+  @IsArray()
+  @ArrayMaxSize(LIMITES_CONTACTO.MEDIOS)
+  @ValidateNested({ each: true })
+  @Type(() => ContactoFilialDto)
+  medios!: ContactoFilialDto[];
+}
+
+export class OrdenContactosDto {
+  @IsArray()
+  @IsUUID('all', { each: true })
+  ids!: string[];
 }
 
 export class BloqueDto {

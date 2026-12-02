@@ -465,13 +465,12 @@ model Autoridad {
 }
 
 model Contacto {
-  id       String  @id @default(uuid())
-  nombre   String
-  email    String
-  telefono String?
-  interno  String?
-  icono    String
-  orden    Int     @default(0)
+  id     String @id @default(uuid())
+  nombre String
+  icono  String
+  orden  Int    @default(0)
+  /// Lista de { tipo, valor, etiqueta }, igual que los contactos de una filial.
+  medios Json   @default("[]")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

@@ -23,6 +23,7 @@ import {
 import {
   GuardarAutoridadDto,
   GuardarContactoDto,
+  OrdenContactosDto,
   GuardarFilialDto,
   GuardarPaginaDto,
   OrdenPaginasDto,
@@ -94,7 +95,7 @@ export class ContenidoController {
   // ───────────────────────────── Contactos ────────────────────────────────
 
   @Get('contactos')
-  @RequierePermiso(PERMISOS.CONTACTOS_EDITAR, PERMISOS.TABLERO_VER)
+  @RequierePermiso(PERMISOS.CONTACTOS_EDITAR)
   contactos() {
     return this.contenido.contactos();
   }
@@ -103,6 +104,12 @@ export class ContenidoController {
   @RequierePermiso(PERMISOS.CONTACTOS_EDITAR)
   crearContacto(@Body() dto: GuardarContactoDto, @UsuarioActual() usuario: UsuarioPeticion) {
     return this.contenido.guardarContacto(null, dto, usuario);
+  }
+
+  @Put('contactos/orden')
+  @RequierePermiso(PERMISOS.CONTACTOS_EDITAR)
+  ordenarContactos(@Body() dto: OrdenContactosDto, @UsuarioActual() usuario: UsuarioPeticion) {
+    return this.contenido.ordenarContactos(dto.ids, usuario);
   }
 
   @Patch('contactos/:id')

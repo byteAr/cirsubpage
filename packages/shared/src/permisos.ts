@@ -111,14 +111,17 @@ export const MODULOS_PERMISOS: readonly {
  * Lo que un administrador le puede habilitar a un usuario.
  *
  * Se asignan funciones y no permisos sueltos: quien administra piensa en «le
- * dejo manejar el simulador», no en doce casilleros. Ninguna incluye publicar,
- * aprobar ni eliminar, así que nada de lo que cargue un usuario llega a la
- * página sin el visto bueno de un administrador.
+ * dejo manejar el simulador», no en doce casilleros. Salvo Contactos, ninguna
+ * incluye publicar, aprobar ni eliminar, así que lo que cargue un usuario no
+ * llega a la página sin el visto bueno de un administrador. Contactos publica
+ * directo porque así lo pidió la Mutual: son datos de la sede que hay que poder
+ * corregir en el momento, y cada cambio queda en la auditoría.
  */
 export const FUNCION_USUARIO = {
   NOVEDADES: 'novedades',
   SIMULADOR: 'simulador',
   FILIAL: 'filial',
+  CONTACTOS: 'contactos',
 } as const;
 
 export type FuncionUsuario = (typeof FUNCION_USUARIO)[keyof typeof FUNCION_USUARIO];
@@ -151,6 +154,13 @@ export const FUNCIONES_USUARIO: readonly {
     requiereFilial: true,
     // Subir archivos, para las fotos de la galería: solo ve los de su filial.
     permisos: [PERMISOS.FILIALES_EDITAR, PERMISOS.MEDIOS_SUBIR],
+  },
+  {
+    id: FUNCION_USUARIO.CONTACTOS,
+    nombre: 'Contactos de la sede',
+    descripcion: 'Agrega, corrige y quita los sectores de la página de contacto. Se publica en el momento.',
+    requiereFilial: false,
+    permisos: [PERMISOS.CONTACTOS_EDITAR],
   },
 ];
 

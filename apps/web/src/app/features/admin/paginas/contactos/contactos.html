@@ -1,0 +1,156 @@
+<div class="encabezado">
+  <div>
+    <h1>Contactos</h1>
+    <p>
+      Los sectores de la página de contacto. Lo que se guarda acá se publica en el momento.
+    </p>
+  </div>
+
+  @if (editando() === undefined) {
+    <div class="acciones">
+      <button type="button" class="btn btn-primario" (click)="nuevo()">+ Agregar un sector</button>
+    </div>
+  }
+</div>
+
+@if (error(); as e) {
+  <div class="aviso aviso-error" role="alert">{{ e }}</div>
+}
+@if (exito(); as e) {
+  <div class="aviso aviso-exito">{{ e }}</div>
+}
+
+<ng-template #formulario>
+  <section class="tarjeta editor" aria-label="Datos del sector">
+    <div class="tarjeta-titulo">
+      <h2>{{ editando() === null ? 'Sector nuevo' : 'Editar sector' }}</h2>
+    </div>
+
+    <div class="cabecera-editor">
+      <!-- Igual que en Servicios: se toca el ícono y se elige de la grilla. -->
+      <div class="icono-caja" (keydown.escape)="eligiendoIcono.set(false)">
+        <button type="button" class="vista-icono" (click)="eligiendoIcono.set(!eligiendoIcono())"
+                [attr.aria-expanded]="eligiendoIcono()"
+                [attr.aria-label]="'Ícono: ' + nombreIcono() + '. Cambiarlo'">
+          <app-icon-illustration [name]="icono()" />
+        </button>
+        <span class="icono-ayuda">Tocalo para cambiarlo</span>
+
+        @if (eligiendoIcono()) {
+          <div class="galeria" role="listbox" aria-label="Elegí un ícono">
+            @for (ic of iconos; track ic.id) {
+              <button type="button" role="option" [attr.aria-selected]="ic.id === icono()"
+                      [class.elegido]="ic.id === icono()" [title]="ic.nombre"
+                      [attr.aria-label]="ic.nombre" (click)="elegirIcono(ic.id)">
+                <app-icon-illustration [name]="ic.id" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <label class="campo campo-nombre">
+        <span>Nombre del sector</span>
+        <input type="text" placeholder="Administración Hotel" [maxlength]="limites.NOMBRE"
+               [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+      </label>
+    </div>
+
+    <h3 class="subtitulo">Cómo comunicarse</h3>
+    @for (m of medios(); track $index; let i = $index) {
+      <div class="fila-medio">
+        <label class="campo">
+          <span>Tipo</span>
+          <select [ngModel]="m.tipo" (ngModelChange)="cambiarMedio(i, 'tipo', $event)">
+            @for (t of tipos; track t.id) {
+              <option [value]="t.id">{{ t.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Dato</span>
+          <input type="text" [placeholder]="ejemploTipo(m.tipo)" maxlength="200" [ngModel]="m.valor"
+                 (ngModelChange)="cambiarMedio(i, 'valor', $event)" />
+        </label>
+        <label class="campo">
+          <span>Aclaración (opcional)</span>
+          <input type="text" placeholder="int. 116, de 9 a 17…" maxlength="60" [ngModel]="m.etiqueta"
+                 (ngModelChange)="cambiarMedio(i, 'etiqueta', $event)" />
+        </label>
+        <button type="button" class="btn btn-secundario btn-chico" (click)="quitarMedio(i)">Quitar</button>
+      </div>
+    }
+    <button type="button" class="btn btn-secundario" (click)="agregarMedio()"
+            [disabled]="medios().length >= limites.MEDIOS">+ Agregar un dato</button>
+
+    @if (problemas().length > 0) {
+      <ul class="problemas">
+        @for (p of problemas(); track p) {
+          <li>{{ p }}</li>
+        }
+      </ul>
+    }
+
+    <div class="pie">
+      <button type="button" class="btn btn-secundario" (click)="cerrar()" [disabled]="guardando()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-primario" (click)="guardar()"
+              [disabled]="guardando() || problemas().length > 0">
+        @if (guardando()) {
+          <span class="girador" aria-hidden="true"></span>
+        }
+        Guardar y publicar
+      </button>
+    </div>
+  </section>
+</ng-template>
+
+@if (cargando()) {
+  <div class="esqueleto" style="height: 220px"></div>
+} @else {
+  @if (editando() === null) {
+    <ng-container [ngTemplateOutlet]="formulario" />
+  }
+
+  <ul class="lista">
+    @for (c of contactos(); track c.id; let i = $index, primero = $first, ultimo = $last) {
+      @if (editando() === c.id) {
+        <li><ng-container [ngTemplateOutlet]="formulario" /></li>
+      } @else {
+        <li class="sector">
+          <span class="icono" aria-hidden="true">
+            <app-icon-illustration [name]="iconoDe(c)" />
+          </span>
+          <div class="datos">
+            <strong>{{ c.nombre }}</strong>
+            <ul class="medios">
+              @for (m of c.medios; track $index) {
+                <li>
+                  <span class="medio-tipo">{{ nombreTipo(m.tipo) }}</span> {{ m.valor }}
+                  @if (m.etiqueta) {
+                    <span class="medio-etiqueta">· {{ m.etiqueta }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+          <div class="controles">
+            <button type="button" class="btn btn-secundario btn-chico" (click)="mover(i, -1)"
+                    [disabled]="primero || guardando()" aria-label="Subir">↑</button>
+            <button type="button" class="btn btn-secundario btn-chico" (click)="mover(i, 1)"
+                    [disabled]="ultimo || guardando()" aria-label="Bajar">↓</button>
+            <button type="button" class="btn btn-secundario btn-chico" (click)="editar(c)"
+                    [disabled]="guardando()">Editar</button>
+            <button type="button" class="btn btn-secundario btn-chico peligro" (click)="eliminar(c)"
+                    [disabled]="guardando()">Quitar</button>
+          </div>
+        </li>
+      }
+    } @empty {
+      <li class="vacio-texto">
+        Todavía no hay sectores cargados: la página de contacto muestra solo la sede central.
+      </li>
+    }
+  </ul>
+}

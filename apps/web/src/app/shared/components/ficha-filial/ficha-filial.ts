@@ -78,6 +78,8 @@ export class FichaFilial {
 
   /** La API los manda con nombre e ícono, en el orden del catálogo. */
   readonly servicios = computed(() => this.filial().serviciosHotel ?? []);
+  // Una respuesta guardada en caché de antes de la galería no trae fotos.
+  readonly fotos = computed(() => this.filial().fotos ?? []);
 
   /** El primer número al que se puede llamar, para el botón grande. */
   readonly telefono = computed(() => {

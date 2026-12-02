@@ -119,6 +119,12 @@ export const ADMIN_ROUTES: Routes = [
           import('./paginas/servicios/editor-servicio').then((m) => m.EditorServicio),
       },
       {
+        path: 'contactos',
+        title: 'Contactos · Panel CIRSUB',
+        canActivate: [permisoGuard(PERMISOS.CONTACTOS_EDITAR)],
+        loadComponent: () => import('./paginas/contactos/contactos').then((m) => m.Contactos),
+      },
+      {
         path: 'medios',
         title: 'Medios · Panel CIRSUB',
         canActivate: [permisoGuard(PERMISOS.MEDIOS_SUBIR)],

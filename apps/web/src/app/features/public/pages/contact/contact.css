@@ -144,19 +144,23 @@
   margin-bottom: 3px;
 }
 
-.correo {
+.medio {
   font-size: 15px;
-  color: var(--color-azul-hondo);
+  color: var(--color-pizarra);
   word-break: break-word;
 }
 
-.telefono {
-  font-size: 15px;
-  color: var(--color-pizarra);
+.medio-email {
+  color: var(--color-azul-hondo);
 }
 
-.telefono:hover {
+.medio:hover {
   color: var(--color-teal-hondo);
+}
+
+.medio-tipo {
+  font-weight: 600;
+  margin-right: 4px;
 }
 
 .sin-resultados {

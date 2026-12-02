@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
+  Contacto,
+  ContactoFilial,
   EstadoCambio,
   EstadoNovedad,
   FichaFilial,
@@ -407,6 +409,29 @@ export class PanelService {
 
   ordenarPaginasServicio(ids: readonly string[]): Observable<PaginaPanel[]> {
     return this.api.put<PaginaPanel[]>('/contenido/paginas/orden', { ids });
+  }
+
+  // ───────────────────────── Contactos de la sede
+
+  contactosSede(): Observable<Contacto[]> {
+    return this.api.get<Contacto[]>('/contenido/contactos');
+  }
+
+  guardarContactoSede(
+    id: string | null,
+    datos: { nombre: string; icono: string; medios: ContactoFilial[] },
+  ): Observable<Contacto> {
+    return id
+      ? this.api.patch<Contacto>(`/contenido/contactos/${id}`, datos)
+      : this.api.post<Contacto>('/contenido/contactos', datos);
+  }
+
+  eliminarContactoSede(id: string): Observable<void> {
+    return this.api.delete<void>(`/contenido/contactos/${id}`);
+  }
+
+  ordenarContactosSede(ids: readonly string[]): Observable<Contacto[]> {
+    return this.api.put<Contacto[]>('/contenido/contactos/orden', { ids });
   }
 
   // ───────────────────────── Contenido institucional ───────────────────────

@@ -9,6 +9,7 @@ import {
   PAGINAS_FIJAS,
   PERMISOS,
   esPaginaFija,
+  problemaDeContacto,
   type PaginaInfo,
   type PaginaPanel,
 } from '@cirsub/shared';
@@ -178,18 +179,39 @@ export class ContenidoService {
   }
 
   async guardarContacto(id: string | null, dto: GuardarContactoDto, usuario: UsuarioPeticion) {
-    const datos: Prisma.ContactoUncheckedCreateInput = {
-      nombre: dto.nombre,
-      email: dto.email,
-      telefono: dto.telefono ?? null,
-      interno: dto.interno ?? null,
+    const medios = dto.medios.map((m) => ({
+      tipo: m.tipo,
+      valor: m.valor.trim(),
+      etiqueta: m.etiqueta?.trim() || null,
+    }));
+    if (medios.length === 0) {
+      throw new BadRequestException('Cargá al menos un teléfono, WhatsApp o correo.');
+    }
+    for (const m of medios) {
+      const problema = problemaDeContacto(m.tipo, m.valor);
+      if (problema) throw new BadRequestException(`${m.valor || 'Un dato'}: ${problema}`);
+    }
+
+    const datos = {
+      nombre: dto.nombre.trim(),
       icono: dto.icono,
-      orden: dto.orden ?? 0,
+      medios,
     };
 
+    // Uno nuevo va al final; editar no le cambia el lugar.
     const contacto = id
-      ? await this.prisma.contacto.update({ where: { id }, data: datos })
-      : await this.prisma.contacto.create({ data: datos });
+      ? await this.prisma.contacto.update({
+          where: { id },
+          data: { ...datos, ...(dto.orden !== undefined ? { orden: dto.orden } : {}) },
+        })
+      : await this.prisma.contacto.create({
+          data: {
+            ...datos,
+            orden:
+              dto.orden ??
+              ((await this.prisma.contacto.aggregate({ _max: { orden: true } }))._max.orden ?? -1) + 1,
+          },
+        });
 
     await this.auditoria.registrar({
       usuarioId: usuario.id,
@@ -200,6 +222,21 @@ export class ContenidoService {
     });
 
     return contacto;
+  }
+
+  /** Deja los sectores en el orden recibido; los que no vienen quedan al final. */
+  async ordenarContactos(ids: string[], usuario: UsuarioPeticion) {
+    await this.prisma.$transaction(
+      ids.map((id, orden) => this.prisma.contacto.updateMany({ where: { id }, data: { orden } })),
+    );
+    await this.auditoria.registrar({
+      usuarioId: usuario.id,
+      accion: 'contacto.ordenados',
+      entidad: 'contacto',
+      entidadId: null,
+      resumen: 'Cambió el orden de los contactos',
+    });
+    return this.contactos();
   }
 
   async eliminarContacto(id: string, usuario: UsuarioPeticion) {

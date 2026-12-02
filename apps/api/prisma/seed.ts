@@ -206,21 +206,15 @@ async function sembrarAutoridades(): Promise<void> {
 }
 
 async function sembrarContactos(): Promise<void> {
+  // Se editan en el panel: si ya hay sectores cargados, la semilla no los toca.
+  if ((await prisma.contacto.count()) > 0) {
+    console.log('  contactos: ya cargados, sin cambios');
+    return;
+  }
   for (const [i, c] of CONTACTOS.entries()) {
-    const existente = await prisma.contacto.findFirst({ where: { email: c.email } });
-    const datos = {
-      nombre: c.nombre as string,
-      email: c.email as string,
-      telefono: (c.telefono as string) ?? null,
-      interno: (c.interno as string) ?? null,
-      icono: c.icono as string,
-      orden: i,
-    };
-    if (existente) {
-      await prisma.contacto.update({ where: { id: existente.id }, data: datos });
-    } else {
-      await prisma.contacto.create({ data: datos });
-    }
+    await prisma.contacto.create({
+      data: { nombre: c.nombre, icono: c.icono, orden: i, medios: c.medios },
+    });
   }
   console.log(`  contactos: ${CONTACTOS.length}`);
 }

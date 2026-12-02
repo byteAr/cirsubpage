@@ -43,6 +43,7 @@ export const inicioGuard: CanActivateFn = () => {
       [PERMISOS.FILIALES_EDITAR, '/admin/filiales'],
       [PERMISOS.SIMULADOR_EDITAR, '/admin/simulador'],
       [PERMISOS.NOVEDADES_CREAR, '/admin/novedades'],
+      [PERMISOS.CONTACTOS_EDITAR, '/admin/contactos'],
     ] as const).find(([permiso]) => sesion.puede(permiso))?.[1] ?? '/admin/perfil';
   return router.createUrlTree([destino]);
 };

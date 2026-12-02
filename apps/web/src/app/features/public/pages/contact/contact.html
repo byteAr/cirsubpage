@@ -1,7 +1,7 @@
 <app-cabecera-pagina
   etiqueta="Contacto"
   titulo="Escribí al sector que necesitás"
-  bajada="Cada departamento de la mutual tiene su correo y, en varios casos, su teléfono directo. Buscá el que corresponda y escribinos.">
+  bajada="Cada sector de la mutual tiene su teléfono, WhatsApp o correo. Buscá el que corresponda y escribinos.">
 
     <address class="sede">
       <h2>Sede Central</h2>
@@ -32,10 +32,12 @@
 
         <div class="cuerpo">
           <h2>{{ d.nombre }}</h2>
-          <a [href]="'mailto:' + d.email" class="correo">{{ d.email }}</a>
-          @if (d.telefono) {
-            <a [href]="'tel:' + telefonoLimpio(d.telefono)" class="telefono">
-              {{ d.telefono }}@if (d.interno) { <span> · int. {{ d.interno }}</span> }
+          @for (m of d.medios; track $index) {
+            <a [href]="enlace(m)" [class]="'medio medio-' + m.tipo"
+               [attr.target]="esWhatsapp(m) ? '_blank' : null"
+               [attr.rel]="esWhatsapp(m) ? 'noopener' : null">
+              @if (esWhatsapp(m)) { <span class="medio-tipo">WhatsApp</span> }
+              {{ m.valor }}@if (m.etiqueta) { <span> · {{ m.etiqueta }}</span> }
             </a>
           }
         </div>

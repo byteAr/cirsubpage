@@ -62,6 +62,13 @@ export function responsabilidadDe(
     tareas.push('Redactar las novedades y proponer las que salen en el carrusel de la portada.');
   }
 
+  if (funciones.includes(FUNCION_USUARIO.CONTACTOS)) {
+    titulos.push('Responsable de los contactos de la sede');
+    tareas.push(
+      'Mantener al día los sectores de la página de contacto, con sus teléfonos, WhatsApp y correos. Lo que cambies se publica en el momento.',
+    );
+  }
+
   if (titulos.length === 0) {
     return {
       titulo: 'Usuario del panel de la Mutual',
@@ -69,6 +76,13 @@ export function responsabilidadDe(
     };
   }
 
-  tareas.push('Todo lo que cargues lo revisa un administrador antes de que aparezca en la página.');
+  // Contactos publica directo; el resto pasa por un administrador.
+  if (funciones.some((f) => f !== FUNCION_USUARIO.CONTACTOS)) {
+    tareas.push(
+      funciones.includes(FUNCION_USUARIO.CONTACTOS)
+        ? 'Salvo los contactos, todo lo que cargues lo revisa un administrador antes de que aparezca en la página.'
+        : 'Todo lo que cargues lo revisa un administrador antes de que aparezca en la página.',
+    );
+  }
   return { titulo: titulos.join(' y '), tareas };
 }

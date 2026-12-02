@@ -100,6 +100,12 @@ export class Estructura implements OnInit, OnDestroy {
       icono: 'servicios',
       permisos: [PERMISOS.PAGINAS_EDITAR],
     },
+    {
+      etiqueta: 'Contactos',
+      ruta: '/admin/contactos',
+      icono: 'contactos',
+      permisos: [PERMISOS.CONTACTOS_EDITAR],
+    },
     { etiqueta: 'Medios', ruta: '/admin/medios', icono: 'medios', permisos: [PERMISOS.MEDIOS_SUBIR] },
     {
       etiqueta: 'Usuarios',

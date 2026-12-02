@@ -70,15 +70,17 @@ export interface Autoridad {
   readonly reportaA: string | null;
 }
 
+/** Un sector de la sede central en /contacto, con sus números y correos. */
 export interface Contacto {
   readonly id: string;
   readonly nombre: string;
-  readonly email: string;
-  readonly telefono: string | null;
-  readonly interno: string | null;
   readonly icono: string;
   readonly orden: number;
+  /** Mismo formato que los contactos de las filiales: tipo, dato y aclaración. */
+  readonly medios: readonly ContactoFilial[];
 }
+
+export const LIMITES_CONTACTO = { MEDIOS: 10, NOMBRE: 160 } as const;
 
 export interface ImagenVariantes {
   readonly original: string;

@@ -43,10 +43,10 @@
           </div>
         }
 
-        @if (filial().fotos?.length) {
+        @if (fotos().length) {
           <div class="dato dato-galeria">
             <dt class="solo-lectores">Fotos de la filial</dt>
-            <dd><app-galeria-filial [fotos]="filial().fotos" [nombre]="filial().nombre" /></dd>
+            <dd><app-galeria-filial [fotos]="fotos()" [nombre]="filial().nombre" /></dd>
           </div>
         }
 
