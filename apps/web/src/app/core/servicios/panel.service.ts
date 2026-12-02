@@ -357,6 +357,10 @@ export class PanelService {
     return this.api.put<ResultadoGuardado>('/cambios/simulador', datos);
   }
 
+  mostrarSimulador(visible: boolean) {
+    return this.api.put<SimuladorPrestamos>('/cambios/simulador/visible', { visible });
+  }
+
   serviciosHotel() {
     return this.api.get<ServicioHotel[]>('/cambios/servicios-hotel');
   }

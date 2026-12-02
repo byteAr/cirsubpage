@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { SIMULADOR_INICIAL } from '@cirsub/shared';
+import { SIMULADOR_INICIAL, simuladorVisible } from '@cirsub/shared';
 import { ContenidoService } from '../../../core/servicios/contenido.service';
 
 const PESOS = new Intl.NumberFormat('es-AR', {
@@ -31,12 +31,17 @@ const PESOS = new Intl.NumberFormat('es-AR', {
   templateUrl: './calculadora-prestamo.html',
   styleUrl: './calculadora-prestamo.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Oculto no deja ni el margen: la novedad sigue como si no estuviera.
+  host: { '[style.display]': "visible() ? null : 'none'" },
 })
 export class CalculadoraPrestamo {
   private readonly contenido = inject(ContenidoService);
   private readonly simulador = toSignal(this.contenido.simulador(), {
     initialValue: SIMULADOR_INICIAL,
   });
+
+  /** Se apaga desde el panel; mientras tanto, la novedad se lee entera sin él. */
+  readonly visible = computed(() => simuladorVisible(this.simulador()));
 
   /** Lo que se escribió, tal cual; se admite con puntos de miles. */
   readonly texto = signal('');

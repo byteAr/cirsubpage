@@ -25,6 +25,27 @@
 @if (cargando()) {
   <div class="esqueleto" style="height: 220px"></div>
 } @else {
+  <section class="tarjeta visibilidad">
+    <label class="interruptor">
+      <input type="checkbox" [ngModel]="visible()" (ngModelChange)="alternarVisible($event)"
+             [disabled]="!apruebaDirecto() || cambiandoVisible()" />
+      <span class="interruptor-pista" aria-hidden="true"></span>
+      <span>Mostrar el simulador en la página</span>
+    </label>
+    <p class="visibilidad-ayuda">
+      @if (visible()) {
+        Se ve en la novedad de préstamos personales.
+      } @else {
+        Oculto: la novedad de préstamos se ve completa, pero sin el simulador.
+      }
+      @if (!apruebaDirecto()) {
+        Solo un administrador puede cambiarlo.
+      } @else {
+        El cambio se publica en el momento.
+      }
+    </p>
+  </section>
+
   <section class="tarjeta">
     <div class="planes-cabecera" aria-hidden="true">
       <span>Cuotas</span>

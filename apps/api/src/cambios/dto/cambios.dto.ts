@@ -1,6 +1,7 @@
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsISO8601,
@@ -106,6 +107,11 @@ export class GuardarSimuladorDto {
   @ValidateNested({ each: true })
   @Type(() => PlanPrestamoDto)
   planes!: PlanPrestamoDto[];
+}
+
+export class VisibilidadSimuladorDto {
+  @IsBoolean()
+  visible!: boolean;
 }
 
 export class RechazarCambioDto {

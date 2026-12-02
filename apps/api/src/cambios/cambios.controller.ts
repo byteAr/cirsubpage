@@ -7,6 +7,7 @@ import {
   GuardarServiciosHotelDto,
   GuardarSimuladorDto,
   RechazarCambioDto,
+  VisibilidadSimuladorDto,
 } from './dto/cambios.dto';
 import {
   RequierePermiso,
@@ -49,6 +50,20 @@ export class CambiosController {
     @Req() req: Request,
   ) {
     return this.cambios.guardarSimulador(dto, usuario, req.ip);
+  }
+
+  /**
+   * Mostrar u ocultar la calculadora en la página. Va directo, sin bandeja de
+   * aprobación: la usan los mismos que aprueban, y para sacarla rápido.
+   */
+  @Put('simulador/visible')
+  @RequierePermiso(PERMISOS.CAMBIOS_APROBAR)
+  mostrarSimulador(
+    @Body() dto: VisibilidadSimuladorDto,
+    @UsuarioActual() usuario: UsuarioPeticion,
+    @Req() req: Request,
+  ) {
+    return this.cambios.mostrarSimulador(dto.visible, usuario, req.ip);
   }
 
   // ───────────────────────────── Ficha de filial ─────────────────────────────

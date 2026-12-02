@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   PERMISOS,
   problemaDePlan,
+  simuladorVisible,
   type PlanPrestamo,
   type SimuladorPrestamos,
 } from '@cirsub/shared';
@@ -41,6 +42,8 @@ export class Simulador implements OnInit {
   readonly exito = signal<string | null>(null);
   readonly pendiente = signal<CambioPendiente | null>(null);
   readonly filas = signal<FilaPlan[]>([]);
+  readonly visible = signal(true);
+  readonly cambiandoVisible = signal(false);
 
   readonly apruebaDirecto = computed(() => this.sesion.puede(PERMISOS.CAMBIOS_APROBAR));
 
@@ -67,6 +70,7 @@ export class Simulador implements OnInit {
     this.panel.simulador().subscribe({
       next: ({ actual, pendiente }) => {
         this.filas.set(actual.planes.map((p) => ({ ...p })));
+        this.visible.set(simuladorVisible(actual));
         this.pendiente.set(pendiente);
         this.cargando.set(false);
       },
@@ -93,6 +97,32 @@ export class Simulador implements OnInit {
   ejemplo(f: FilaPlan): string {
     if (!f.coeficiente || f.coeficiente <= 0) return '—';
     return PESOS.format(Math.floor(100_000 / f.coeficiente));
+  }
+
+  /**
+   * Se publica en el momento, aparte de los planes: sirve para sacarlo rápido
+   * de la página sin tocar los coeficientes ni pasar por la bandeja.
+   */
+  async alternarVisible(visible: boolean): Promise<void> {
+    if (this.cambiandoVisible()) return;
+    this.cambiandoVisible.set(true);
+    this.error.set(null);
+    this.exito.set(null);
+    this.visible.set(visible);
+    try {
+      const r = await firstValueFrom(this.panel.mostrarSimulador(visible));
+      this.visible.set(simuladorVisible(r));
+      this.exito.set(
+        visible
+          ? 'Listo: el simulador ya se ve en la novedad de préstamos.'
+          : 'Listo: el simulador ya no se ve. El resto de la novedad sigue igual.',
+      );
+    } catch {
+      this.visible.set(!visible);
+      this.error.set('No pudimos cambiar la visibilidad del simulador. Probá de nuevo.');
+    } finally {
+      this.cambiandoVisible.set(false);
+    }
   }
 
   async guardar(): Promise<void> {

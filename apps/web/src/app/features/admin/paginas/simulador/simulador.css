@@ -1,3 +1,13 @@
+.visibilidad {
+  margin-bottom: 18px;
+}
+
+.visibilidad-ayuda {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: var(--color-pizarra);
+}
+
 .planes-cabecera,
 .plan {
   display: grid;

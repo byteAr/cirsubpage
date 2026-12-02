@@ -342,6 +342,29 @@ export class CambiosService {
     return { actual, pendiente };
   }
 
+  async mostrarSimulador(
+    visible: boolean,
+    usuario: UsuarioPeticion,
+    ip?: string,
+  ): Promise<SimuladorPrestamos> {
+    const valor = { ...(await this.simulador()), visible };
+    await this.prisma.configuracion.upsert({
+      where: { clave: CLAVE_SIMULADOR },
+      update: { valor: valor as unknown as Prisma.InputJsonValue },
+      create: { clave: CLAVE_SIMULADOR, valor: valor as unknown as Prisma.InputJsonValue },
+    });
+    await this.auditoria.registrar({
+      usuarioId: usuario.id,
+      accion: visible ? 'simulador.mostrado' : 'simulador.ocultado',
+      entidad: 'simulador',
+      resumen: visible
+        ? 'Mostró el simulador de préstamos en la página'
+        : 'Ocultó el simulador de préstamos de la página',
+      ip,
+    });
+    return valor;
+  }
+
   async guardarSimulador(dto: GuardarSimuladorDto, usuario: UsuarioPeticion, ip?: string) {
     const planes = [...dto.planes]
       .map((p) => ({ cuotas: p.cuotas, coeficiente: p.coeficiente }))
@@ -468,7 +491,11 @@ export class CambiosService {
   ): Promise<Diferencia[]> {
     if (tipo === TIPO_CAMBIO.SIMULADOR) {
       const anterior = await tx.configuracion.findUnique({ where: { clave: CLAVE_SIMULADOR } });
-      const valor = datos as Prisma.InputJsonValue;
+      // Solo cambian los planes: si estaba oculto, aprobar coeficientes nuevos no lo muestra.
+      const valor = {
+        ...((anterior?.valor as unknown as SimuladorPrestamos) ?? SIMULADOR_INICIAL),
+        planes: (datos as SimuladorPrestamos).planes,
+      } as unknown as Prisma.InputJsonValue;
       await tx.configuracion.upsert({
         where: { clave: CLAVE_SIMULADOR },
         update: { valor },

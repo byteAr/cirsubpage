@@ -274,7 +274,17 @@ export interface PlanPrestamo {
 
 export interface SimuladorPrestamos {
   readonly planes: readonly PlanPrestamo[];
+  /**
+   * Si la calculadora sale en la novedad de préstamos. Se apaga desde el panel
+   * cuando los coeficientes están por cambiar y no conviene mostrar montos;
+   * el resto de la novedad sigue igual. Sin el campo, se muestra: así quedan
+   * los datos guardados antes de que existiera.
+   */
+  readonly visible?: boolean;
 }
+
+export const simuladorVisible = (s: Pick<SimuladorPrestamos, 'visible'>): boolean =>
+  s.visible !== false;
 
 export const CLAVE_SIMULADOR = 'simulador.prestamos';
 
