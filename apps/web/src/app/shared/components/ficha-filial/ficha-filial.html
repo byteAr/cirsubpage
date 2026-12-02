@@ -43,6 +43,13 @@
           </div>
         }
 
+        @if (filial().fotos?.length) {
+          <div class="dato dato-galeria">
+            <dt class="solo-lectores">Fotos de la filial</dt>
+            <dd><app-galeria-filial [fotos]="filial().fotos" [nombre]="filial().nombre" /></dd>
+          </div>
+        }
+
         @if (filial().habitaciones !== null) {
           <div class="dato">
             <app-icono-ficha class="dato-icono" nombre="hotel" />

@@ -96,13 +96,16 @@ export class CambiosService {
 
   // ─────────────────────────────── Bandeja ───────────────────────────────
 
-  listar(estado = 'PENDIENTE') {
-    return this.prisma.cambioPendiente.findMany({
+  async listar(estado = 'PENDIENTE') {
+    const cambios = await this.prisma.cambioPendiente.findMany({
       where: { estado: estado as Prisma.EnumEstadoCambioFilter['equals'] },
       include: incluir,
       orderBy: { createdAt: estado === 'PENDIENTE' ? 'asc' : 'desc' },
       take: 100,
     });
+    // Quien aprueba tiene que ver las fotos, no una lista de identificadores.
+    const medios = await this.mediosDeFotos(cambios.flatMap((c) => [c.datos, c.anterior]));
+    return cambios.map((c) => ({ ...c, medios }));
   }
 
   contarPendientes() {
@@ -200,10 +203,13 @@ export class CambiosService {
       }),
     ]);
 
+    const ficha = this.fichaDe(filial);
     return {
       id: filial.id,
       nombre: filial.nombre,
-      ficha: this.fichaDe(filial),
+      ficha,
+      // Las fotos se guardan por id: el panel necesita las imágenes para mostrarlas.
+      medios: await this.mediosDeFotos([ficha, pendiente?.datos, ultimoRechazo?.datos]),
       pendiente,
       // Un rechazo viejo no importa si después se aprobó o se volvió a mandar algo.
       ultimoRechazo:
@@ -227,6 +233,9 @@ export class CambiosService {
     }
 
     const datos = this.normalizarFicha(dto, direccion);
+    // Si no viene la galería (panel viejo), queda la que había.
+    if (!dto.fotos) Object.assign(datos, { fotos: this.fichaDe(filial).fotos });
+    await this.verificarFotos(datos.fotos ?? [], usuario, id, this.fichaDe(filial).fotos ?? []);
     return this.proponerOAplicar(
       {
         tipo: TIPO_CAMBIO.FILIAL,
@@ -519,6 +528,7 @@ export class CambiosService {
       habitaciones: ficha.habitaciones,
       serviciosHotel: ficha.serviciosHotel ?? [],
       convenios: ficha.convenios,
+      ...(ficha.fotos ? { fotos: ficha.fotos } : {}),
     };
     await tx.filial.update({
       where: { id: filialId },
@@ -528,6 +538,8 @@ export class CambiosService {
         habitaciones: ficha.habitaciones,
         serviciosHotel: [...(ficha.serviciosHotel ?? [])],
         convenios: ficha.convenios as unknown as Prisma.InputJsonValue,
+        // Un pedido de antes de la galería no la trae: no la borra.
+        ...(ficha.fotos ? { fotos: ficha.fotos as unknown as Prisma.InputJsonValue } : {}),
       },
     });
     return diferencias(actual as unknown as Record<string, unknown>, campos);
@@ -555,7 +567,51 @@ export class CambiosService {
         detalle: c.detalle?.trim() || null,
         vigenteHasta: c.vigenteHasta || null,
       })),
+      fotos: (dto.fotos ?? []).map((f) => ({
+        medioId: f.medioId,
+        descripcion: f.descripcion.trim(),
+      })),
     };
+  }
+
+  /**
+   * Las fotos tienen que ser imágenes que existen. Quien trabaja con alcance
+   * propio solo puede sumar las de su filial o las que subió él: si no, podría
+   * mostrar en su ficha una foto de otra filial. Las que ya están en la galería
+   * valen siempre, aunque las haya subido un administrador.
+   */
+  private async verificarFotos(
+    fotos: readonly { medioId: string }[],
+    usuario: UsuarioPeticion,
+    filialId: string,
+    publicadas: readonly { medioId: string }[],
+  ): Promise<void> {
+    if (fotos.length === 0) return;
+    const ids = [...new Set(fotos.map((f) => f.medioId))];
+    const medios = await this.prisma.medio.findMany({ where: { id: { in: ids } } });
+    if (medios.length !== ids.length || medios.some((m) => !m.mime.startsWith('image/'))) {
+      throw new BadRequestException('Una de las fotos ya no está en la biblioteca. Elegila de nuevo.');
+    }
+    if (alcanceDe(usuario, PERMISOS.CAMBIOS_APROBAR)) return;
+    const yaEstan = new Set(publicadas.map((f) => f.medioId));
+    const ajena = medios.some(
+      (m) => !yaEstan.has(m.id) && m.filialId !== filialId && m.subidoPorId !== usuario.id,
+    );
+    if (ajena) throw new BadRequestException('Solo podés usar fotos subidas por tu filial.');
+  }
+
+  /** Los archivos de las fotos que aparecen en estas fichas, para mostrarlos. */
+  private async mediosDeFotos(fichas: unknown[]) {
+    const ids = new Set<string>();
+    for (const f of fichas) {
+      const fotos = (f as Partial<FichaFilial> | null | undefined)?.fotos;
+      for (const foto of fotos ?? []) ids.add(foto.medioId);
+    }
+    if (ids.size === 0) return [];
+    return this.prisma.medio.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, storageKey: true, nombreOriginal: true, alt: true },
+    });
   }
 
   private fichaDe(filial: {
@@ -564,6 +620,7 @@ export class CambiosService {
     habitaciones: number | null;
     serviciosHotel: string[];
     convenios: Prisma.JsonValue;
+    fotos: Prisma.JsonValue;
   }): FichaFilial {
     return {
       direccion: filial.direccion ?? '',
@@ -571,6 +628,7 @@ export class CambiosService {
       habitaciones: filial.habitaciones,
       serviciosHotel: filial.serviciosHotel as FichaFilial['serviciosHotel'],
       convenios: filial.convenios as unknown as FichaFilial['convenios'],
+      fotos: filial.fotos as unknown as FichaFilial['fotos'],
     };
   }
 

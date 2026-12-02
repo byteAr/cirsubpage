@@ -11,6 +11,7 @@ import {
   output,
 } from '@angular/core';
 import { IconoFichaComponent } from './icono-ficha';
+import { GaleriaFilial } from '../galeria-filial/galeria-filial';
 import {
   TIPO_CONTACTO,
   TIPOS_CONTACTO,
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-ficha-filial',
   standalone: true,
-  imports: [CommonModule, IconoFichaComponent],
+  imports: [CommonModule, IconoFichaComponent, GaleriaFilial],
   templateUrl: './ficha-filial.html',
   styleUrl: './ficha-filial.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -147,9 +147,10 @@ export const FUNCIONES_USUARIO: readonly {
   {
     id: FUNCION_USUARIO.FILIAL,
     nombre: 'Datos de su filial',
-    descripcion: 'Mantiene dirección, contactos, capacidad y convenios de su filial.',
+    descripcion: 'Mantiene dirección, contactos, capacidad, convenios y fotos de su filial.',
     requiereFilial: true,
-    permisos: [PERMISOS.FILIALES_EDITAR],
+    // Subir archivos, para las fotos de la galería: solo ve los de su filial.
+    permisos: [PERMISOS.FILIALES_EDITAR, PERMISOS.MEDIOS_SUBIR],
   },
 ];
 

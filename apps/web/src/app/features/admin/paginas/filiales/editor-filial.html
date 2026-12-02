@@ -115,6 +115,40 @@
     </section>
 
     <section class="tarjeta">
+      <div class="tarjeta-titulo"><h2>Fotos de la filial</h2></div>
+      <p class="intro">
+        Salen en un carrusel en la ficha de la filial, entre los contactos y el hotel. Al tocar
+        una foto se lee su descripción. Conviene que sean horizontales.
+      </p>
+
+      <ol class="fotos">
+        @for (f of fotos(); track f.medioId; let i = $index, primero = $first, ultimo = $last) {
+          <li class="foto">
+            <img [src]="f.url" alt="" />
+            <label class="campo">
+              <span>Descripción</span>
+              <textarea rows="2" [maxlength]="limites.DESCRIPCION_FOTO"
+                        placeholder="Comedor del hotel, con capacidad para 60 personas"
+                        [ngModel]="f.descripcion" (ngModelChange)="cambiarFoto(i, $event)"></textarea>
+            </label>
+            <div class="foto-controles">
+              <button type="button" class="btn btn-secundario btn-chico" (click)="moverFoto(i, -1)"
+                      [disabled]="primero" aria-label="Mover antes">↑</button>
+              <button type="button" class="btn btn-secundario btn-chico" (click)="moverFoto(i, 1)"
+                      [disabled]="ultimo" aria-label="Mover después">↓</button>
+              <button type="button" class="btn btn-secundario btn-chico" (click)="quitarFoto(i)">Quitar</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="vacio-texto">Todavía no hay fotos cargadas.</li>
+        }
+      </ol>
+
+      <button type="button" class="btn btn-secundario" (click)="eligiendoFoto.set(true)"
+              [disabled]="fotos().length >= limites.FOTOS">+ Agregar una foto</button>
+    </section>
+
+    <section class="tarjeta">
       <div class="tarjeta-titulo"><h2>Convenios y beneficios</h2></div>
       <p class="intro">Lo que consiguió la filial para sus asociados.</p>
 
@@ -168,4 +202,8 @@
       </button>
     </div>
   </div>
+}
+
+@if (eligiendoFoto()) {
+  <app-selector-medio (elegido)="agregarFoto($event)" (cerrar)="eligiendoFoto.set(false)" />
 }

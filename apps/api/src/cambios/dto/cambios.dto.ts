@@ -8,6 +8,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Length,
   Max,
   MaxLength,
@@ -59,6 +60,17 @@ export class ConvenioFilialDto {
   vigenteHasta?: string | null;
 }
 
+export class FotoFilialDto {
+  @IsUUID()
+  medioId!: string;
+
+  @IsString()
+  @MaxLength(LIMITES_FICHA.DESCRIPCION_FOTO, {
+    message: `La descripción de una foto no puede pasar de ${LIMITES_FICHA.DESCRIPCION_FOTO} caracteres`,
+  })
+  descripcion!: string;
+}
+
 export class GuardarFichaFilialDto {
   /** Solo la tiene en cuenta si quien guarda es administrador. */
   @IsOptional()
@@ -91,6 +103,14 @@ export class GuardarFichaFilialDto {
   @ValidateNested({ each: true })
   @Type(() => ConvenioFilialDto)
   convenios!: ConvenioFilialDto[];
+
+  /** Opcional para no romper un panel abierto desde antes de la galería. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LIMITES_FICHA.FOTOS)
+  @ValidateNested({ each: true })
+  @Type(() => FotoFilialDto)
+  fotos?: FotoFilialDto[];
 }
 
 export class PlanPrestamoDto {

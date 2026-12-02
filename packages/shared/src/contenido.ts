@@ -42,7 +42,21 @@ export interface Filial {
   readonly svgX: number | null;
   readonly svgY: number | null;
   readonly fotoUrl: string | null;
+  /** Fotos de las instalaciones que carga la filial, en el orden en que salen. */
+  readonly fotos: readonly FotoFilialPublica[];
   readonly orden: number;
+}
+
+/** Una foto de la galería de la filial, como la guarda el panel. */
+export interface FotoFilial {
+  readonly medioId: string;
+  /** Se lee al tocar la foto: qué se ve, para qué sirve el lugar. */
+  readonly descripcion: string;
+}
+
+export interface FotoFilialPublica {
+  readonly imagen: ImagenVariantes;
+  readonly descripcion: string;
 }
 
 export interface Autoridad {
@@ -157,6 +171,8 @@ export interface FichaFilial {
   /** Identificadores del catálogo de servicios del hotel. */
   readonly serviciosHotel: readonly string[];
   readonly convenios: readonly ConvenioFilial[];
+  /** Opcional porque los pedidos guardados antes de la galería no la traen. */
+  readonly fotos?: readonly FotoFilial[];
 }
 
 /**
@@ -231,7 +247,12 @@ export const SERVICIOS_HOTEL_INICIALES: readonly ServicioHotel[] = [
   { id: 'buffet', nombre: 'Buffet', icono: 'buffet' },
 ];
 
-export const LIMITES_FICHA = { CONTACTOS: 20, CONVENIOS: 60 } as const;
+export const LIMITES_FICHA = {
+  CONTACTOS: 20,
+  CONVENIOS: 60,
+  FOTOS: 12,
+  DESCRIPCION_FOTO: 300,
+} as const;
 
 const PATRON_TELEFONO = /^\+?[\d\s()-]{6,24}$/;
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

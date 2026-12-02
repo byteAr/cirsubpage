@@ -13,13 +13,24 @@ import {
   type ServicioHotel,
   type TipoContacto,
 } from '@cirsub/shared';
-import { PanelService, type CambioPendiente } from '../../../../core/servicios/panel.service';
+import {
+  PanelService,
+  type CambioPendiente,
+  type Medio,
+} from '../../../../core/servicios/panel.service';
 import { SesionService } from '../../../../core/servicios/sesion.service';
+import { SelectorMedio } from '../../componentes/selector-medio';
 
 interface FilaContacto {
   tipo: TipoContacto;
   valor: string;
   etiqueta: string;
+}
+
+interface FilaFoto {
+  medioId: string;
+  url: string;
+  descripcion: string;
 }
 
 interface FilaConvenio {
@@ -33,7 +44,7 @@ interface FilaConvenio {
 @Component({
   selector: 'app-editor-filial',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SelectorMedio],
   templateUrl: './editor-filial.html',
   styleUrls: ['../../componentes/panel.css', './editor-filial.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +74,10 @@ export class EditorFilial implements OnInit {
   readonly habitaciones = signal<number | null>(null);
   readonly serviciosHotel = signal<readonly string[]>([]);
   readonly convenios = signal<FilaConvenio[]>([]);
+  readonly fotos = signal<FilaFoto[]>([]);
+  readonly eligiendoFoto = signal(false);
+  /** Dirección de cada archivo por id, para dibujar las fotos ya guardadas. */
+  private urls = new Map<string, string>();
 
   readonly apruebaDirecto = computed(() => this.sesion.puede(PERMISOS.CAMBIOS_APROBAR));
   readonly puedeVolverALista = computed(
@@ -84,6 +99,9 @@ export class EditorFilial implements OnInit {
         lista.push('Indicá cuántas plazas tiene el hotel en total.');
       }
     }
+    if (this.fotos().some((f) => f.descripcion.trim().length < 3)) {
+      lista.push('Cada foto necesita una descripción: es lo que se lee al tocarla.');
+    }
     for (const c of this.convenios()) {
       if (c.nombre.trim().length < 2) lista.push('Falta con quién es uno de los convenios.');
       if (c.beneficio.trim().length < 2) lista.push('Falta el beneficio de uno de los convenios.');
@@ -97,6 +115,7 @@ export class EditorFilial implements OnInit {
     this.panel.fichaFilial(this.id()).subscribe({
       next: (r) => {
         this.nombre.set(r.nombre);
+        this.urls = new Map(r.medios.map((m) => [m.id, m.url]));
         this.pendiente.set(r.pendiente);
         this.rechazo.set(r.ultimoRechazo);
         // Si hay algo esperando o rechazado, se sigue trabajando sobre eso y no se
@@ -147,6 +166,34 @@ export class EditorFilial implements OnInit {
     this.contactos.update((c) => c.map((f, x) => (x === i ? { ...f, [campo]: valor } : f)));
   }
 
+  agregarFoto(medio: Medio): void {
+    this.eligiendoFoto.set(false);
+    this.urls.set(medio.id, medio.url);
+    this.fotos.update((l) =>
+      l.some((f) => f.medioId === medio.id)
+        ? l
+        : [...l, { medioId: medio.id, url: medio.url, descripcion: medio.alt ?? '' }],
+    );
+  }
+
+  quitarFoto(i: number): void {
+    this.fotos.update((l) => l.filter((_, x) => x !== i));
+  }
+
+  moverFoto(i: number, paso: -1 | 1): void {
+    this.fotos.update((l) => {
+      const destino = i + paso;
+      if (destino < 0 || destino >= l.length) return l;
+      const copia = [...l];
+      [copia[i], copia[destino]] = [copia[destino], copia[i]];
+      return copia;
+    });
+  }
+
+  cambiarFoto(i: number, descripcion: string): void {
+    this.fotos.update((l) => l.map((f, x) => (x === i ? { ...f, descripcion } : f)));
+  }
+
   cambiarConvenio(i: number, campo: keyof FilaConvenio, valor: string): void {
     this.convenios.update((c) => c.map((f, x) => (x === i ? { ...f, [campo]: valor } : f)));
   }
@@ -173,6 +220,7 @@ export class EditorFilial implements OnInit {
         detalle: c.detalle.trim() || null,
         vigenteHasta: c.vigenteHasta || null,
       })),
+      fotos: this.fotos().map((f) => ({ medioId: f.medioId, descripcion: f.descripcion.trim() })),
     };
 
     try {
@@ -209,6 +257,11 @@ export class EditorFilial implements OnInit {
         detalle: c.detalle ?? '',
         vigenteHasta: c.vigenteHasta?.slice(0, 10) ?? '',
       })),
+    );
+    this.fotos.set(
+      (f.fotos ?? [])
+        .filter((x) => this.urls.has(x.medioId))
+        .map((x) => ({ medioId: x.medioId, url: this.urls.get(x.medioId)!, descripcion: x.descripcion })),
     );
   }
 }

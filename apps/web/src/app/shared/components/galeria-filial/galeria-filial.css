@@ -1,0 +1,146 @@
+:host {
+  display: block;
+}
+
+.marco {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl, 18px);
+  background: var(--color-nube);
+  touch-action: pan-y;
+}
+
+.pista {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pista.animada {
+  transition: transform 0.7s var(--ease-cirsub, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.foto {
+  flex: 0 0 100%;
+}
+
+.foto > button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* La descripción sube desde abajo sobre la foto, con un fondo que la deja leer. */
+.descripcion {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 34px 16px 14px;
+  background: linear-gradient(to top, rgb(9 28 40 / 0.88), rgb(9 28 40 / 0.6) 70%, transparent);
+  color: #ffffff;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s, transform 0.3s var(--ease-cirsub, ease);
+  pointer-events: none;
+}
+
+.descripcion.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Marca chica para que se note que la foto tiene algo para leer. */
+.pista-toque {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-teal-hondo);
+  font: italic 700 14px/1 Georgia, serif;
+  transition: opacity 0.2s;
+}
+
+.pista-toque.oculta {
+  opacity: 0;
+}
+
+.flecha {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-tinta);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-suave);
+  transition: transform 0.2s;
+}
+
+.flecha:hover {
+  transform: scale(1.08);
+}
+
+.flecha-antes {
+  left: 10px;
+}
+
+.flecha-despues {
+  right: 10px;
+}
+
+.puntos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.puntos button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfdae2;
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+
+.puntos button.activo {
+  width: 22px;
+  background: var(--color-teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pista.animada,
+  .descripcion {
+    transition: none;
+  }
+}

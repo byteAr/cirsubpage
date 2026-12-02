@@ -1,0 +1,40 @@
+<div class="marco" (pointerdown)="alTocar($event)" (pointerup)="alSoltar($event)"
+     role="region" aria-roledescription="carrusel" [attr.aria-label]="'Fotos de ' + nombre()">
+  <ul class="pista" [class.animada]="animada()" [style.transform]="desplazamiento()"
+      (transitionend)="$event.target === $event.currentTarget && alTerminar()">
+    @for (f of pista(); track $index; let i = $index) {
+      <li class="foto" [attr.aria-hidden]="varias() && i !== indice() ? 'true' : null">
+        <button type="button" (click)="alternar(i)" [attr.aria-expanded]="abierta() === i"
+                [attr.tabindex]="varias() && i !== indice() ? -1 : null"
+                [attr.aria-label]="abierta() === i ? 'Ocultar la descripción' : 'Ver la descripción de la foto'">
+          <picture>
+            @if (f.imagen.avif) {
+              <source [srcset]="f.imagen.avif" type="image/avif" sizes="440px" />
+            }
+            @if (f.imagen.webp) {
+              <source [srcset]="f.imagen.webp" type="image/webp" sizes="440px" />
+            }
+            <img [src]="f.imagen.original" [alt]="f.descripcion" loading="lazy" decoding="async" draggable="false" />
+          </picture>
+          <span class="descripcion" [class.visible]="abierta() === i">{{ f.descripcion }}</span>
+          <span class="pista-toque" [class.oculta]="abierta() === i" aria-hidden="true">i</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (varias()) {
+    <button type="button" class="flecha flecha-antes" (click)="ir(-1)" aria-label="Foto anterior">‹</button>
+    <button type="button" class="flecha flecha-despues" (click)="ir(1)" aria-label="Foto siguiente">›</button>
+  }
+</div>
+
+@if (varias()) {
+  <div class="puntos">
+    @for (f of fotos(); track $index; let i = $index) {
+      <button type="button" [class.activo]="actual() === i" (click)="irA(i)"
+              [attr.aria-label]="'Foto ' + (i + 1) + ' de ' + fotos().length"
+              [attr.aria-current]="actual() === i ? 'true' : null"></button>
+    }
+  </div>
+}

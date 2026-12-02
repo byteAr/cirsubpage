@@ -138,12 +138,22 @@ export interface CambioPendiente {
   autor: { id: string; nombre: string; email: string };
   revisor: { id: string; nombre: string } | null;
   filial: { id: string; nombre: string } | null;
+  /** Solo en la bandeja: los archivos de las fotos de la ficha, para mostrarlas. */
+  medios?: MedioDeFoto[];
+}
+
+/** Lo mínimo de un archivo para dibujar la miniatura de una foto de filial. */
+export interface MedioDeFoto {
+  id: string;
+  url: string;
+  alt: string | null;
 }
 
 export interface FichaConEstado {
   id: string;
   nombre: string;
   ficha: FichaFilial;
+  medios: MedioDeFoto[];
   pendiente: CambioPendiente | null;
   ultimoRechazo: CambioPendiente | null;
 }

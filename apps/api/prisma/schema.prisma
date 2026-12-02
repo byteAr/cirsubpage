@@ -421,6 +421,8 @@ model Filial {
   serviciosHotel String[] @default([]) @map("servicios_hotel")
   /// [{ nombre, beneficio, detalle, vigenteHasta }]
   convenios Json    @default("[]")
+  /// Galería de la ficha: [{ medioId, descripcion }], en orden.
+  fotos     Json    @default("[]")
   lat       Float
   lng       Float
   /// Corrección manual del pin sobre el SVG, cuando la proyección no alcanza.

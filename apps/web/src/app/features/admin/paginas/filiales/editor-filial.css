@@ -128,3 +128,48 @@
   font-size: 14.5px;
   font-weight: 600;
 }
+
+/* Galería de la ficha */
+.fotos {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.foto {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+}
+
+.foto img {
+  width: 160px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.foto .campo {
+  margin: 0;
+}
+
+.foto-controles {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .foto {
+    grid-template-columns: 1fr;
+  }
+
+  .foto img {
+    width: 100%;
+  }
+}

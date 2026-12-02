@@ -19,6 +19,13 @@ interface Diferencia {
   readonly campo: string;
   readonly antes: string;
   readonly despues: string;
+  /** Solo para la galería: se muestran las fotos, no un texto. */
+  readonly fotos?: { readonly antes: FotoVista[]; readonly despues: FotoVista[] };
+}
+
+interface FotoVista {
+  readonly url: string;
+  readonly descripcion: string;
 }
 
 const textoContactos = (lista: readonly ContactoFilial[]): string =>
@@ -96,8 +103,23 @@ export class Aprobaciones implements OnInit {
         .join(', ') || 'Ninguno';
     const hotel = (n: number | null) => (n === null ? 'Sin hotel propio' : `${n} ${n === 1 ? 'plaza' : 'plazas'}`);
 
+    const urls = new Map((c.medios ?? []).map((m) => [m.id, m.url]));
+    const vista = (f: FichaFilial): FotoVista[] =>
+      (f.fotos ?? []).map((x) => ({ url: urls.get(x.medioId) ?? '', descripcion: x.descripcion }));
+    const textoFotos = (f: FichaFilial) =>
+      (f.fotos ?? []).map((x) => `${x.medioId}:${x.descripcion}`).join('\n') || 'Sin fotos';
+
     return this.filtrar([
       { campo: 'Contactos', antes: textoContactos(a.contactos), despues: textoContactos(d.contactos) },
+      // Un pedido de antes de la galería no la trae y no la cambia.
+      ...(d.fotos
+        ? [{
+            campo: 'Fotos',
+            antes: textoFotos(a),
+            despues: textoFotos(d),
+            fotos: { antes: vista(a), despues: vista(d) },
+          }]
+        : []),
       { campo: 'Capacidad', antes: hotel(a.habitaciones), despues: hotel(d.habitaciones) },
       { campo: 'Servicios del hotel', antes: servicios(a), despues: servicios(d) },
       { campo: 'Convenios', antes: textoConvenios(a.convenios), despues: textoConvenios(d.convenios) },

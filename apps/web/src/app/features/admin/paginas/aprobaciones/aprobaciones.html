@@ -44,11 +44,31 @@
             <div class="columnas">
               <div class="antes">
                 <span>Ahora</span>
-                <p>{{ d.antes }}</p>
+                @if (d.fotos) {
+                  <ul class="fotos">
+                    @for (f of d.fotos.antes; track $index) {
+                      <li><img [src]="f.url" alt="" /><small>{{ f.descripcion }}</small></li>
+                    } @empty {
+                      <li class="sin-fotos">Sin fotos</li>
+                    }
+                  </ul>
+                } @else {
+                  <p>{{ d.antes }}</p>
+                }
               </div>
               <div class="despues">
                 <span>Propuesto</span>
-                <p>{{ d.despues }}</p>
+                @if (d.fotos) {
+                  <ul class="fotos">
+                    @for (f of d.fotos.despues; track $index) {
+                      <li><img [src]="f.url" alt="" /><small>{{ f.descripcion }}</small></li>
+                    } @empty {
+                      <li class="sin-fotos">Sin fotos</li>
+                    }
+                  </ul>
+                } @else {
+                  <p>{{ d.despues }}</p>
+                }
               </div>
             </div>
           </div>

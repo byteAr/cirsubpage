@@ -9,6 +9,7 @@ import {
 } from '@cirsub/shared';
 import type {
   ContactoFilial,
+  FotoFilial,
   ConvenioFilial,
   Filial,
   SimuladorPrestamos,
@@ -209,6 +210,19 @@ export class PublicoController {
     const filiales = await this.contenido.filiales(true);
     const hoy = new Date().toISOString().slice(0, 10);
     const catalogoServicios = await this.serviciosHotel();
+
+    const fotosDe = (f: { fotos: unknown }) => (f.fotos as FotoFilial[] | null) ?? [];
+    const ids = [...new Set(filiales.flatMap((f) => fotosDe(f).map((x) => x.medioId)))];
+    const medios = new Map(
+      (ids.length
+        ? await this.prisma.medio.findMany({
+            where: { id: { in: ids } },
+            include: { variantes: true },
+          })
+        : []
+      ).map((m) => [m.id, m]),
+    );
+
     return filiales.map((f) => ({
       id: f.id,
       nombre: f.nombre,
@@ -229,6 +243,11 @@ export class PublicoController {
       svgX: f.svgX,
       svgY: f.svgY,
       fotoUrl: this.medios.aVariantes(f.foto, 'slide')?.original ?? null,
+      // Una foto borrada de la biblioteca desaparece de la galería sin dejar hueco.
+      fotos: fotosDe(f).flatMap((x) => {
+        const imagen = this.medios.aVariantes(medios.get(x.medioId) ?? null, 'slide');
+        return imagen ? [{ imagen: { ...imagen, alt: x.descripcion }, descripcion: x.descripcion }] : [];
+      }),
       orden: f.orden,
     }));
   }
